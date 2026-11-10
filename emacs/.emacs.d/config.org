@@ -1,34 +1,37 @@
-* Basic Setup
-** Lexical binding
 #+begin_src emacs-lisp
   ;; -*- lexical-binding: t; -*-
 #+end_src
+
+* Basic Setup
 ** Custom file Location
 - Do not modify init.el.
 #+begin_src emacs-lisp
   (setq custom-file "~/.emacs.d/.emacs-custom.el")
   (load custom-file t t)
 #+end_src
-
 ** My Info
 #+begin_src emacs-lisp
   (setq user-full-name "Ayush Singh"
         user-mail-address "ayushsingh1325@gmail.com")
 #+end_src
 ** Auto-save
-- Create auto-save files in /tmp
+*** Save to /tmp
 #+begin_src emacs-lisp
   (setq backup-directory-alist
         `((".*" . ,temporary-file-directory)))
   (setq auto-save-file-name-transforms
         `((".*" ,temporary-file-directory t)))
 #+end_src
+*** Interval
+#+begin_src emacs-lisp
+  (setq auto-save-visited-interval 60)   ; seconds of idle time before saving
+  (auto-save-visited-mode 1)
+#+end_src
 ** Line Numbers
 #+begin_src emacs-lisp
   (setq-default display-line-numbers-type 'relative)
   (global-display-line-numbers-mode 1)
 #+end_src
-
 ** Spellcheck
 #+begin_src emacs-lisp
   (setq ispell-program-name "hunspell"
@@ -38,30 +41,21 @@
 #+begin_src emacs-lisp
   (global-auto-revert-mode 1)
 #+end_src
-
 ** Columns
-- Show col number in modline
+*** Col Number in modline
 #+begin_src emacs-lisp
   (column-number-mode 1)
   (setq column-number-indicator-zero-based nil)  ; 1-based columns, like Vim
 #+end_src
-- Enable hard-wrap in text-mode
+*** Enable hard-wrap in text-mode
 #+begin_src emacs-lisp
   (add-hook 'text-mode-hook #'auto-fill-mode)
 #+end_src
-
-** Auto save
-#+begin_src emacs-lisp
-  (setq auto-save-visited-interval 60)   ; seconds of idle time before saving
-  (auto-save-visited-mode 1)
-#+end_src
-
 ** Shortcut for this file
 - C-x r j c
 #+begin_src emacs-lisp
   (set-register ?c `(file . ,(expand-file-name "config.org" user-emacs-directory)))
 #+end_src
-
 ** Packaging
 - use-package is built in (Emacs 29+).
 - Also enable melpa
@@ -69,14 +63,12 @@
   (require 'package)
   (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
 #+end_src
-
 ** Menus stuff
 #+begin_src emacs-lisp
   (tool-bar-mode -1)
   (menu-bar-mode -1)
   (scroll-bar-mode -1)
 #+end_src
-
 ** Remove startpage
 #+begin_src emacs-lisp
   (setq inhibit-startup-screen t)
@@ -90,41 +82,34 @@
 #+begin_src emacs-lisp
   (load-theme 'modus-vivendi-tinted t)
 #+end_src
-
 ** Better buffer nav
 #+begin_src emacs-lisp
   (windmove-default-keybindings)
 #+end_src
-
 ** Font
 #+begin_src emacs-lisp
   (set-face-attribute 'default nil :family "JetBrainsMono Nerd Font" :height 140 :weight 'medium)
 #+end_src
-
 ** Better completion
 *** Vertical completion for some commands.
 #+begin_src emacs-lisp
   (fido-vertical-mode 1)
 #+end_src
-
 *** When fido-vertical-mode is being used, hide the normal completions
 #+begin_src emacs-lisp
   (with-eval-after-load 'icomplete
     (define-key icomplete-fido-mode-map (kbd "TAB") #'icomplete-force-complete))
 #+end_src
-
 *** Better completion selection
 #+begin_src emacs-lisp
   (setopt minibuffer-visible-completions t)
 #+end_src
-
 ** Modeline
 #+begin_src emacs-lisp
   (use-package doom-modeline
     :ensure t
     :init (doom-modeline-mode 1))
 #+end_src
-
 * Evil
 ** Basic
 #+begin_src emacs-lisp
@@ -137,7 +122,6 @@
     (setq which-key-allow-evil-operators t)
     (setq evil-undo-system 'undo-redo))
 #+end_src
-
 ** Evil collection
 #+begin_src emacs-lisp
   (use-package evil-collection
@@ -146,7 +130,6 @@
     :config
     (evil-collection-init))
 #+end_src
-
 * Gnus
 ** Accounts
 *** Disable NNTP. Not using it
@@ -222,7 +205,6 @@
           ("^nnimap\\+banking:"  (address "ayushcreator1325@gmail.com"))
           ("^nnimap\\+college:"  (address "20je0239@am.iitism.ac.in"))))
 #+end_src
-
 *** Signoff
 - Add signoff to all outgoing emails
 #+begin_src emacs-lisp
@@ -237,70 +219,87 @@
 
   (add-hook 'message-setup-hook #'my/message-insert-signoff)
 #+end_src
-
 ** Atom
 #+begin_src emacs-lisp
   (dolist (feed '("blog.rust-lang.org/feed.xml"))
     (add-to-list 'gnus-secondary-select-methods `(nnatom ,feed)))
 #+end_src
-
 ** Sane defaults
-- Article prefetch.
+*** Article prefetch.
 #+begin_src emacs-lisp
   (setq gnus-asynchronous t)
 #+end_src
-- Use Gmail default handling for sent mail.
+*** Use Gmail default handling for sent mail.
 #+begin_src emacs-lisp
   (setq gnus-message-archive-group nil)
 #+end_src
-- Better logging
+*** Better logging
 #+begin_src emacs-lisp
   (setq nnimap-record-commands t)
 #+end_src
-- Auto-wrap
+*** Auto-wrap
 #+begin_src emacs-lisp
   (setq message-fill-column 75)
 #+end_src
-- Better expiry
+*** Better expiry
 #+begin_src emacs-lisp
   (setq nnmail-expiry-wait 'immediate)
   (setq nnmail-expunge 'on-exit)
 #+end_src
-- Turn on spellcheck for email composition
+*** Turn on spellcheck for email composition
 #+begin_src emacs-lisp
   (add-hook 'message-mode-hook #'turn-on-flyspell)
 #+end_src
-
+*** Give up on a dead connection instead of hanging indefinitely
+#+begin_src emacs-lisp
+  (setq nnimap-connection-timeout 10)
+#+end_src
+*** Enable topics
+#+begin_src emacs-lisp
+  (add-hook 'gnus-group-mode-hook 'gnus-topic-mode)
+#+end_src
+*** Shorter names since topic name is already shown
+#+begin_src emacs-lisp
+  (setq gnus-group-line-format "%M%S%p%P%5y  %B%(%c%)\n"
+        gnus-group-uncollapsed-levels 2)
+#+end_src
+*** Better email summary line
+#+begin_src emacs-lisp
+  (setq gnus-summary-line-format
+        "%U%R%z %&user-date;  %-20,20f  %B%s\n")
+#+end_src
+*** Graceful Shutdonw
+#+begin_src emacs-lisp
+  (add-hook 'kill-emacs-hook
+            (lambda ()
+              (when (and (fboundp 'gnus-alive-p) (gnus-alive-p))
+                (gnus-group-save-newsrc))))
+#+end_src
 ** Threads
-- Show the whole thread when you enter one
+*** Show the whole thread when you enter one
 #+begin_src emacs-lisp
   (setq gnus-fetch-old-headers 'some)
 #+end_src
-- I hate reading un-threaded email -- especially mailing lists.  This helps a ton!
+*** I hate reading un-threaded email -- especially mailing lists.  This helps a ton!
 #+begin_src emacs-lisp
   (setq gnus-summary-thread-gathering-function 'gnus-gather-threads-by-subject)
 #+end_src
-- Sort threads by most recent activity
+*** Sort threads by most recent activity
 #+begin_src emacs-lisp
   (setq gnus-thread-sort-functions
         '(gnus-thread-sort-by-most-recent-date))
 #+end_src
-- Only show top-level messages in threads
+*** Only show top-level messages in threads
 #+begin_src emacs-lisp
   (setq gnus-thread-hide-subtree t)
   (setq gnus-thread-ignore-subject t)
 #+end_src
-
 ** Disable pinentry
 - Flatpak emacs was failing
 #+begin_src emacs-lisp
   (setq epg-pinentry-mode 'loopback)
 #+end_src
 ** Autofetch
-- Give up on a dead connection instead of hanging indefinitely
-#+begin_src emacs-lisp
-  (setq nnimap-connection-timeout 10)
-#+end_src
 - Scan for new mail every 5 minutes, but only when Emacs has been idle for 1 minute — so it doesn't freeze you mid-edit.
 - Deferred until Gnus loads, so Gnus isn't pulled in at startup.
 #+begin_src emacs-lisp
@@ -317,23 +316,6 @@
      mail-user-agent 'gnus-user-agent
      read-mail-command #'gnus)
 #+end_src
-
-** Pretty
-- Enable topics
-#+begin_src emacs-lisp
-  (add-hook 'gnus-group-mode-hook 'gnus-topic-mode)
-#+end_src
-- Shorter names since topic name is already shown
-#+begin_src emacs-lisp
-  (setq gnus-group-line-format "%M%S%p%P%5y  %B%(%c%)\n"
-        gnus-group-uncollapsed-levels 2)
-#+end_src
-- Better email summary line
-#+begin_src emacs-lisp
-  (setq gnus-summary-line-format
-        "%U%R%z %&user-date;  %-20,20f  %B%s\n")
-#+end_src
-
 ** Better Spam
 - Add bindings to add/remove from spam
 #+begin_src emacs-lisp
@@ -359,26 +341,15 @@
       (kbd "s") #'my/gnus-mark-spam
       (kbd "S") #'my/gnus-mark-not-spam))
 #+end_src
-
 ** Notifications
 - Show new email notifications.
 #+begin_src emacs-lisp
   (add-hook 'gnus-after-getting-new-news-hook #'gnus-notifications)
 #+end_src
-
 ** Keybindings
 #+begin_src emacs-lisp
   (keymap-global-set "C-c m" #'gnus)
 #+end_src
-
-** Graceful Shutdonw
-#+begin_src emacs-lisp
-  (add-hook 'kill-emacs-hook
-            (lambda ()
-              (when (and (fboundp 'gnus-alive-p) (gnus-alive-p))
-                (gnus-group-save-newsrc))))
-#+end_src
-
 * Org Mode
 ** Useful shortcuts
 #+begin_src emacs-lisp
@@ -394,13 +365,11 @@
 #+begin_src emacs-lisp
   (setq org-hide-emphasis-markers t)
 #+end_src
-
 ** Better startup
 #+begin_src emacs-lisp
   (setq org-startup-indented t)
   (setq org-startup-folded 'content)
 #+end_src
-
 ** Agenda
 #+begin_src emacs-lisp
   (setq org-agenda-start-with-log-mode t)
@@ -410,7 +379,6 @@
   (setq org-log-done 'time)
   (setq org-log-into-drawer t)
 #+end_src
-
 *** States
 - Add WAITING (when waiting on input from others) and CANCELLED states.
 - Add QUESTION/ANSWERED flow for doubts.
@@ -419,7 +387,6 @@
         '((sequence "TODO(t)" "IN-PROGRESS(p@)" "|" "DONE(d!)" "CANCELLED(c@)")
   	(sequence "QUESTION(q)" "|" "ANSWERED(a@)")))
 #+end_src
-
 *** Keybiding for all tasks
 #+begin_src emacs-lisp
   (defun my/org-agenda-todos ()
@@ -429,7 +396,6 @@
 
   (keymap-global-set "C-c n a" #'my/org-agenda-todos)
 #+end_src
-
 ** Google Calendar
 #+begin_src emacs-lisp
   (use-package org-gcal
@@ -451,21 +417,18 @@
     ;; fetch a minute after startup
     (run-with-timer 60 nil #'org-gcal-fetch))
 #+end_src
-
 ** Babble
 - Use lexical bindings by default
 #+begin_src emacs-lisp
   (setq org-babel-default-header-args:emacs-lisp
         '((:lexical . "yes")))
 #+end_src
-
 ** Columns
 - Hard wrap at 100 cols
 #+begin_src emacs-lisp
   (add-hook 'org-mode-hook
             (lambda () (setq-local fill-column 100)))
 #+end_src
-
 * Denote
 ** Basic setup
 #+begin_src emacs-lisp
@@ -493,7 +456,6 @@
     ;; Pick dates, where relevant, with Org's advanced interface:
     (setq denote-date-prompt-use-org-read-date t))
 #+end_src
-
 ** Journal
 *** Template
 #+begin_src emacs-lisp
@@ -502,7 +464,6 @@
     (goto-char (point-max))
     (insert "* BeagleBoard\n\n* Other\n"))
 #+end_src
-
 *** Setup
 #+begin_src emacs-lisp
   (use-package denote-journal
@@ -517,7 +478,6 @@
     (setq denote-journal-title-format 'day-date-month-year)
     (add-hook 'denote-journal-hook #'my/denote-journal-insert-template))
 #+end_src
-
 *** Calendar integration
 #+begin_src emacs-lisp
   (with-eval-after-load 'calendar
@@ -525,7 +485,6 @@
       (kbd "RET") #'denote-journal-calendar-new-or-existing)
     (add-hook 'calendar-mode-hook #'denote-journal-calendar-mode))
 #+end_src
-
 ** Agenda
 - Org-agenda integration
 #+begin_src emacs-lisp
@@ -541,7 +500,6 @@
     :config
     (denote-agenda-insinuate))
 #+end_src
-
 ** Scatch
 - A static note to store rudementary ideas.
 #+begin_src emacs-lisp
@@ -553,7 +511,6 @@
 
   (keymap-global-set "C-c n s" #'my/open-scratch-note)
 #+end_src
-
 ** Trash
 - Move files to trash on delete.
 #+begin_src emacs-lisp
@@ -600,7 +557,6 @@
 
   (keymap-global-set "C-c o g" #'my/org-insert-gh-item-at-point)
 #+end_src
-
 ** Biweekly report emails
 *** Helpers to generate email contents
 #+begin_src emacs-lisp
@@ -648,7 +604,6 @@
     "Collect the BeagleBoard sections of the last `days' days."
     (string-join (my/journal-report 14)))
 #+end_src
-
 *** Compose function
 #+begin_src emacs-lisp
   (defun my/mail-biweekly-report ()
@@ -673,7 +628,6 @@
       (message-goto-body)
       (save-excursion (insert body))))
 #+end_src
-
 ** Monthly invoices
 *** Helper to rename denote files to a better format
 - Only enabled for fircs/invoices, but should be useful when adding almost any denote named file.
@@ -784,7 +738,6 @@
         (append (list "flatpak-spawn" "--host") cmd)
       cmd))
 #+end_src
-
 *** Toolbox
 #+begin_src emacs-lisp
   (defvar my/build-container t
@@ -806,13 +759,11 @@
                   (append (list "toolbox" "run" "-c" my/build-container "sh" "-c") cmd))
                  (t (append '("toolbox" "run" "sh" "-c") cmd)))))
 #+end_src
-
 *** Direnv
 #+begin_src emacs-lisp
   (defun my/direnv-command (&rest cmd)
     (combine-and-quote-strings (append '("env" "CARGO_TERM_PROGRESS_WHEN=never" "direnv" "exec" "." "sh" "-c") cmd)))
 #+end_src
-
 ** Copy email
 - A simple helper to copy email from gnus and create a todo from it.
 - Pushes all items to a FIFO.
@@ -851,7 +802,6 @@
       (insert (mapconcat #'identity (reverse my/gnus-org-entries) "\n"))
       (unless keep (setq my/gnus-org-entries nil))))
 #+end_src
-
 ** Open file externally
 - Always open some types of files with external programs.
 #+begin_src emacs-lisp
@@ -884,7 +834,6 @@
 
   (advice-add 'find-file-noselect :around #'my/find-file-externally)
 #+end_src
-
 * Programming
 ** Basics
 *** Treesitter
@@ -892,7 +841,6 @@
   (setopt treesit-enabled-modes t
   	treesit-auto-install-grammar 'ask)
 #+end_src
-
 *** Completion
 #+begin_src emacs-lisp
   (add-hook 'prog-mode-hook #'completion-preview-mode)
@@ -910,13 +858,11 @@
 #+begin_src emacs-lisp
   (setq eglot-autoshutdown t)
 #+end_src
-
 *** Imporve word detection
 #+begin_src emacs-lisp
   (add-hook 'prog-mode-hook
             (lambda () (modify-syntax-entry ?_ "w")))
 #+end_src
-
 *** Templates
 - eglot only seems to support yasnippet by default at the moment, so just use it.
 #+begin_src emacs-lisp
@@ -925,7 +871,6 @@
     :config
     (yas-global-mode 1))
 #+end_src
-
 *** Run compile in container
 #+begin_src emacs-lisp
   (defun my/compilation-start-in-container (args)
@@ -940,28 +885,21 @@
   (add-hook 'compilation-filter-hook #'ansi-color-compilation-filter)
   (add-hook 'comint-output-filter-functions #'ansi-color-process-output)
 #+end_src
-
-#+RESULTS:
-| ansi-color-process-output | comint-postoutput-scroll-to-bottom | comint-watch-for-password-prompt |
-
 *** Improve project file find
 #+begin_src emacs-lisp
   (setopt completion-category-overrides
           '((project-file (styles basic substring partial-completion))))
 #+end_src
-
 *** Show current function name in modline
 #+begin_src emacs-lisp
   (which-function-mode 1)
 #+end_src
-
 *** Hover docs
 #+begin_src emacs-lisp
   (with-eval-after-load 'eglot
     (require 'markdown-ts-mode)
     (setopt eglot-documentation-renderer #'markdown-ts-view-mode))
 #+end_src
-
 ** Git
 - Install magit
 #+begin_src emacs-lisp
@@ -973,7 +911,6 @@
   (keymap-set project-prefix-map "w" #'magit-worktree)
   (add-to-list 'project-switch-commands '(magit-worktree "Worktree") t)
 #+end_src
-
 ** Markdown
 *** Treesitter
 #+begin_src emacs-lisp
@@ -983,7 +920,6 @@
     :config
     (require 'markdown-ts-mode-x))
 #+end_src
-
 *** Org like indent
 #+begin_src emacs-lisp
   (use-package markdown-indent-mode
@@ -1026,7 +962,6 @@
                    1 2 3))
     (add-to-list 'compilation-error-regexp-alist 'rustc))
 #+end_src
-
 ** C/CPP
 *** Treesitter
 - The mode is built-in
@@ -1035,7 +970,6 @@
     :ensure nil
     :mode "\\.c\\'")
 #+end_src
-
 *** LSP
 #+begin_src emacs-lisp
   (add-hook 'c-mode-hook #'eglot-ensure)
@@ -1046,7 +980,6 @@
       (add-to-list 'eglot-server-programs
                    `((c-ts-mode c-mode) . ,(my/container-command "clangd")))))
 #+end_src
-
 ** Devicetree
 *** Treesitter
 #+begin_src emacs-lisp
@@ -1070,7 +1003,6 @@
       (add-to-list 'eglot-server-programs
                    `(devicetree-ts-mode . ,(my/container-command "dts-lsp")))))
 #+end_src
-
 ** YAML
 #+begin_src emacs-lisp
   (use-package yaml-ts-mode
@@ -1085,10 +1017,8 @@
     (add-to-list 'treesit-language-source-alist
   	       '(typst "https://github.com/uben0/tree-sitter-typst" "master")))
 #+end_src
-
 * Dired
 #+begin_src emacs-lisp
   (setq dired-dwim-target t)
   (add-hook 'dired-mode-hook #'auto-revert-mode)
 #+end_src
-
