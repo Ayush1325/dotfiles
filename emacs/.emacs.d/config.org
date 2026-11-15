@@ -432,6 +432,8 @@
 * Denote
 ** Basic setup
 #+begin_src emacs-lisp
+  (setq denote-directory (expand-file-name "~/Documents/Notes/"))
+
   (use-package denote
     :ensure t
     :hook (dired-mode . denote-dired-mode)
@@ -443,7 +445,6 @@
      ("C-c n d" . denote-dired)
      ("C-c n g" . denote-grep))
     :config
-    (setq denote-directory (expand-file-name "~/Documents/Notes/"))
     (setq denote-known-keywords '("projects" "misc"))
 
     ;; Automatically rename Denote buffers when opening them so that
