@@ -32,6 +32,11 @@
   (setq-default display-line-numbers-type 'relative)
   (global-display-line-numbers-mode 1)
 #+end_src
+** Highlight line
+#+begin_src emacs-lisp
+  (global-hl-line-mode 1)
+#+end_src
+
 ** Spellcheck
 #+begin_src emacs-lisp
   (setq ispell-program-name "hunspell"
@@ -900,6 +905,12 @@
     (require 'markdown-ts-mode)
     (setopt eglot-documentation-renderer #'markdown-ts-view-mode))
 #+end_src
+*** Editorconf
+- Used by projects like zephyr and linux.
+#+begin_src emacs-lisp
+  (add-hook 'prog-mode-hook #'editorconfig-mode)
+#+end_src
+
 ** Git
 - Install magit
 #+begin_src emacs-lisp
