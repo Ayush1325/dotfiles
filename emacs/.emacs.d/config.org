@@ -401,27 +401,6 @@
 
   (keymap-global-set "C-c n a" #'my/org-agenda-todos)
 #+end_src
-** Google Calendar
-#+begin_src emacs-lisp
-  (use-package org-gcal
-    :ensure t
-    :init
-    (when-let* ((entry (car (auth-source-search :host "org-gcal" :max 1))))
-      (setq org-gcal-client-id (plist-get entry :user)
-            org-gcal-client-secret (let ((s (plist-get entry :secret)))
-                                     (if (functionp s) (funcall s) s))))
-    (setq plstore-encrypt-to "05CEF5C789E55A74")
-    (setq org-gcal-fetch-file-alist
-        (let ((dir (expand-file-name "calendars/" user-emacs-directory)))
-  	(make-directory dir t)
-          `(("ayush@beagleboard.org" . ,(expand-file-name "work.org" dir)))))
-    (with-eval-after-load 'denote-agenda
-      (dolist (pair org-gcal-fetch-file-alist)
-        (add-to-list 'denote-agenda-static-files (cdr pair))))
-    :config
-    ;; fetch a minute after startup
-    (run-with-timer 60 nil #'org-gcal-fetch))
-#+end_src
 ** Babble
 - Use lexical bindings by default
 #+begin_src emacs-lisp
